@@ -131,7 +131,7 @@ namespace FT
             }
 
             Output = "";
-            cmdArg = "/c" + cmdArg.Trim().TrimEnd('&') + "&exit";
+            cmdArg = "/c chcp 437&&" + cmdArg.Trim().TrimEnd('&') + "&exit";
 
             Process process = new Process();
 
