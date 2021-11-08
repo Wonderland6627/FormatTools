@@ -25,22 +25,16 @@ namespace FT
         public const string FailedContinueSymbol = "||";
     }
 
+    /// <summary>
+    /// cmd基础命令
+    /// </summary>
+    public class FTCmdBasicCommand
+    {
+        
+    }
+
     public class FTCmd
     {
-        private string outPut;
-        public string Output
-        {
-            get
-            {
-                return outPut;
-            }
-
-            private set
-            {
-                outPut = value;
-            }
-        }
-
         private Thread cmdThread;
 
         public FTCmd()
@@ -130,7 +124,6 @@ namespace FT
                 return;
             }
 
-            Output = "";
             cmdArg = "/c chcp 437&&" + cmdArg.Trim().TrimEnd('&') + "&exit";
 
             Process process = new Process();
@@ -138,36 +131,24 @@ namespace FT
             process.StartInfo.FileName = fileExe;
             process.StartInfo.Arguments = cmdArg;
             process.StartInfo.UseShellExecute = false;        //是否使用操作系统shell启动
-            process.StartInfo.RedirectStandardInput = true;   //接受来自调用程序的输入信息
             process.StartInfo.RedirectStandardOutput = true;  //由调用程序获取输出信息
             process.StartInfo.RedirectStandardError = true;   //重定向标准错误输出
             process.StartInfo.CreateNoWindow = true;          //不显示程序窗口
-            process.StartInfo.StandardOutputEncoding = Encoding.UTF8;
+
+            process.OutputDataReceived += (sender, output) =>
+            {
+                callBack(output.Data);
+            };
+
+            process.ErrorDataReceived += (sender, error) =>
+            {
+                callBack(error.Data);
+            };
 
             process.Start();
-            process.StandardInput.AutoFlush = true;
-            Output += process.StartInfo.Arguments + "\n";
-            Output += process.StandardOutput.CurrentEncoding;
 
-            using (StreamReader sr = process.StandardOutput)
-            {
-                while (!sr.EndOfStream)
-                {
-                    Output += sr.ReadLine() + "\n";
-                }
-            }
-
-            /*if (!string.IsNullOrEmpty(Output))
-            {
-                UTF8Encoding utf8 = new UTF8Encoding();
-                byte[] encodedBytes = utf8.GetBytes(Output);
-                Output = utf8.GetString(encodedBytes);
-            }*/
-
-            if (callBack != null)
-            {
-                callBack(Output);
-            }
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
 
             process.WaitForExit();
             process.Close();

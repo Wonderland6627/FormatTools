@@ -2,17 +2,24 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using FT;
 
 public class CmdTest : MonoBehaviour
 {
+    [TextArea()]
     public string cmd;
-    public List<string> cmdsList;
+    //public List<string> cmdsList;
 
     private string info = "";
 
+    private void Start()
+    {
+        FTCommander.OnDataReceivedHandler += Log;
+    }
+
     private void OnGUI()
     {
-        if (GUILayout.Button("Run"))
+        /*if (GUILayout.Button("Run"))
         {
             info = "";
             FT.FTCmd fTCmd = new FT.FTCmd();
@@ -38,6 +45,11 @@ public class CmdTest : MonoBehaviour
             info = "";
             FT.FTCmd fTCmd = new FT.FTCmd();
             fTCmd.ThreadRunCmd(cmdsList, Log);
+        }*/
+
+        if (GUILayout.Button("FTCommander Run"))
+        {
+            FTCommander.Execute(cmd);
         }
 
         GUILayout.Label(info);
@@ -46,7 +58,11 @@ public class CmdTest : MonoBehaviour
     private void Log(string info)
     {
         Debug.Log(info);
-        this.info += "\n" + DateTime.Now.ToString();
-        this.info += "\n" + info;
+        this.info += info + "\n";
+    }
+
+    private void OnDestroy()
+    {
+        FTCommander.OnDataReceivedHandler -= Log;
     }
 }

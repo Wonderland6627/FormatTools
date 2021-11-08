@@ -266,7 +266,7 @@ GameObject:
   - component: {fileID: 1765241054}
   - component: {fileID: 1765241053}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: Command
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -283,10 +283,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8287c7f2a865f1c4ab2013e5ea967d7e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  cmd: ipconfig
+  cmd: ffmpeg -i BaseVideo.mp4 Base.avi
   cmdsList:
-  - ipconfig
-  - ping www.4399.com
+  - cd Videos
+  - ffmpeg -i BaseVideo.mp4 Base.avi
+  - dir
 --- !u!4 &1765241054
 Transform:
   m_ObjectHideFlags: 0
